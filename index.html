@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogoLab - Logo Tasarım Stüdyosu</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101321;
+  color: white;
+}
+
+header {
+  padding: 20px;
+  background: #191e32;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h2 { margin: 0; color: #8b9cff; }
+
+.container {
+  display: grid;
+  grid-template-columns: 220px 1fr 220px;
+  gap: 15px;
+  padding: 15px;
+}
+
+.panel {
+  background: #1b2035;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+h3 { font-size: 16px; }
+
+.parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.part {
+  background: #292f49;
+  padding: 15px 5px;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 28px;
+  border: 1px solid transparent;
+}
+
+.part:hover {
+  border-color: #8798ff;
+  background: #353d60;
+}
+
+.part span {
+  display: block;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.workspace {
+  min-height: 520px;
+  background: #fff;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  background-image:
+    linear-gradient(#eee 1px, transparent 1px),
+    linear-gradient(90deg, #eee 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+#canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+  white-space: nowrap;
+  transform-origin: center;
+}
+
+.item.selected {
+  outline: 2px dashed #687dff;
+  outline-offset: 5px;
+}
+
+.item svg {
+  display: block;
+  overflow: visible;
+}
+
+.item.text-item {
+  font-weight: bold;
+  font-size: 35px;
+  color: #202b55;
+}
+
+input, button, select {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 7px;
+}
+
+button {
+  background: #697cff;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover { background: #5266ed; }
+
+.delete { background: #d94b62; }
+
+.tools { margin-top: 15px; }
+
+@media(max-width: 800px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+  .parts {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .workspace {
+    min-height: 400px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>✦ LogoLab</h2>
+  <span>Logo Tasarım Stüdyosu</span>
+</header>
+
+<div class="container">
+
+  <aside class="panel">
+    <h3>🎨 Logo Parçaları</h3>
+    <div class="parts" id="parts"></div>
+
+    <div class="tools">
+      <h3>Yazı Ekle</h3>
+      <input id="textInput" placeholder="Marka adını yaz">
+      <button onclick="addText()">+ Yazı Ekle</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="workspace" id="workspace">
+      <div id="canvas"></div>
+    </div>
+    <button onclick="downloadLogo()">⬇ PNG Olarak İndir</button>
+    <button onclick="clearCanvas()" class="delete">Tasarımı Temizle</button>
+  </main>
+
+  <aside class="panel">
+    <h3>⚙️ Parça Ayarları</h3>
+
+    <label>Renk</label>
+    <input type="color" id="color" value="#304ffe"
+    onchange="changeColor()">
+
+    <label>Boyut</label>
+    <input type="range" id="size" min="15" max="150"
+    value="60" oninput="changeSize()">
+
+    <label>Döndürme</label>
+    <input type="range" id="rotation" min="0" max="360"
+    value="0" oninput="changeRotation()">
+
+    <button class="delete" onclick="deleteItem()">
+      Seçili Parçayı Sil
+    </button>
+
+    <p style="font-size:12px;color:#aaa">
+      Bir parçaya tıklayarak seçebilir, sürükleyerek
+      çalışma alanında taşıyabilirsin.
+    </p>
+  </aside>
+
+</div>
+
+<script>
+const shapes = [
+  ["●","Daire","circle"],
+  ["■","Kare","square"],
+  ["▲","Üçgen","triangle"],
+  ["★","Yıldız","star"],
+  ["◆","Elmas","diamond"],
+  ["♥","Kalp","heart"],
+  ["⬡","Altıgen","hexagon"],
+  ["✦","Parıltı","spark"],
+  ["⬟","Beşgen","pentagon"],
+  ["✚","Artı","plus"],
+  ["⬤","Halka","ring"],
+  ["〰","Dalga","wave"]
+];
+
+const parts = document.getElementById("parts");
+const canvas = document.getElementById("canvas");
+const workspace = document.getElementById("workspace");
+
+let selected = null;
+let counter = 0;
+
+shapes.forEach(shape => {
+  const div = document.createElement("div");
+  div.className = "part";
+  div.innerHTML = shape[0] + "<span>" + shape[1] + "</span>";
+  div.onclick = () => addShape(shape[2]);
+  parts.appendChild(div);
+});
+
+function svgShape(type, color) {
+  const paths = {
+    circle: '<circle cx="50" cy="50" r="42"/>',
+    square: '<rect x="10" y="10" width="80" height="80" rx="5"/>',
+    triangle: '<polygon points="50,5 95,90 5,90"/>',
+    star: '<polygon points="50,2 61,35 96,35 68,56 79,92 50,70 21,92 32,56 4,35 39,35"/>',
+    diamond: '<polygon points="50,2 98,50 50,98 2,50"/>',
+    heart: '<path d="M50 90 C-10 35 15 0 50 30 C85 0 110 35 50 90"/>',
+    hexagon: '<polygon points="25,5 75,5 100,50 75,95 25,95 0,50"/>',
+    spark: '<polygon points="50,0 62,38 100,50 62,62 50,100 38,62 0,50 38,38"/>',
+    pentagon: '<polygon points="50,2 98,38 80,95 20,95 2,38"/>',
+    plus: '<path d="M38 5 H62 V38 H95 V62 H62 V95 H38 V62 H5 V38 H38 Z"/>',
+    ring: '<circle cx="50" cy="50" r="38" fill="none" stroke-width="12"/>',
+    wave: '<path d="M5 50 Q25 5 50 50 T95 50" fill="none" stroke-width="9" stroke-linecap="round"/>'
+  };
+
+  const isLine = type === "ring" || type === "wave";
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%"
+  style="color:${color}">
+  <g fill="${isLine ? 'none' : color}"
+  stroke="${isLine ? color : 'none'}"
+  stroke-linejoin="round">${paths[type]}</g></svg>`;
+}
+
+function addShape(type) {
+  const el = document.createElement("div");
+  el.className = "item";
+  el.dataset.id = ++counter;
+  el.dataset.type = type;
+  el.style.width = "65px";
+  el.style.height = "65px";
+  el.style.left = "50%";
+  el.style.top = "50%";
+  el.style.transform = "translate(-50%,-50%) rotate(0deg)";
+  el.innerHTML = svgShape(type, "#304ffe");
+  canvas.appendChild(el);
+  selectItem(el);
+  makeDraggable(el);
+}
+
+function addText() {
+  const value = document.getElementById("textInput").value.trim();
+  if (!value) return;
+
+  const el = document.createElement("div");
+  el.className = "item text-item";
+  el.dataset.id = ++counter;
+  el.style.left = "50%";
+  el.style.top = "50%";
+  el.style.transform = "translate(-50%,-50%) rotate(0deg)";
+  el.textContent = value;
+  canvas.appendChild(el);
+  selectItem(el);
+  makeDraggable(el);
+}
+
+function selectItem(el) {
+  document.querySelectorAll(".item").forEach(item =>
+    item.classList.remove("selected")
+  );
+
+  selected = el;
+  el.classList.add("selected");
+
+  document.getElementById("color").value =
+    el.dataset.color || "#304ffe";
+
+  document.getElementById("size").value =
+    parseInt(el.style.width) || 60;
+
+  document.getElementById("rotation").value =
+    el.dataset.rotation || 0;
+}
+
+function makeDraggable(el) {
+  let startX, startY, originalX, originalY;
+
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    selectItem(el);
+
+    startX = e.clientX;
+    startY = e.clientY;
+    originalX = parseFloat(el.style.left);
+    originalY = parseFloat(el.style.top);
+
+    const rect = canvas.getBoundingClientRect();
+
+    function move(ev) {
+      const dx = (ev.clientX - startX) / rect.width * 100;
+      const dy = (ev.clientY - startY) / rect.height * 100;
+
+      el.style.left = (originalX + dx) + "%";
+      el.style.top = (originalY + dy) + "%";
+    }
+
+    function stop() {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+    }
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+  });
+}
+
+function changeColor() {
+  if (!selected) return;
+  const color = document.getElementById("color").value;
+  selected.dataset.color = color;
+
+  if (selected.dataset.type) {
+    selected.innerHTML = svgShape(selected.dataset.type, color);
+  } else {
+    selected.style.color = color;
+  }
+}
+
+function changeSize() {
+  if (!selected) return;
+  const size = document.getElementById("size").value;
+  selected.style.width = size + "px";
+  selected.style.height = size + "px";
+  if (selected.classList.contains("text-item")) {
+    selected.style.fontSize = Math.max(12, size / 2) + "px";
+  }
+}
+
+function changeRotation() {
+  if (!selected) return;
+  const angle = document.getElementById("rotation").value;
+  selected.dataset.rotation = angle;
+  selected.style.transform =
+    `translate(-50%,-50%) rotate(${angle}deg)`;
+}
+
+function deleteItem() {
+  if (!selected) return;
+  selected.remove();
+  selected = null;
+}
+
+function clearCanvas() {
+  if (!confirm("Bütün tasarımı silmek istiyor musun?")) return;
+  canvas.innerHTML = "";
+  selected = null;
+}
+
+function downloadLogo() {
+  const items = [...canvas.children];
+  if (!items.length) {
+    alert("Önce bir logo tasarla!");
+    return;
+  }
+
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("xmlns", ns);
+  svg.setAttribute("width", "1000");
+  svg.setAttribute("height", "600");
+  svg.setAttribute("viewBox", "0 0 1000 600");
+
+  items.forEach(el => {
+    const x = parseFloat(el.style.left) / 100 * 1000;
+    const y = parseFloat(el.style.top) / 100 * 600;
+    const rotation = Number(el.dataset.rotation || 0);
+    const color = el.dataset.color || "#304ffe";
+    const type = el.dataset.type;
+
+    if (type) {
+      const group = document.createElementNS(ns, "g");
+      group.setAttribute("transform",
+        `translate(${x-35},${y-35}) rotate(${rotation},35,35)`);
+      group.innerHTML = svgShape(type, color);
+      const inner = group.querySelector("svg");
+      inner.setAttribute("width", "70");
+      inner.setAttribute("height", "70");
+      svg.appendChild(group);
+    } else {
+      const text = document.createElementNS(ns, "text");
+      text.setAttribute("x", x);
+      text.setAttribute("y", y);
+      text.setAttribute("fill", color);
+      text.setAttribute("font-size", "40");
+      text.setAttribute("font-weight", "bold");
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("transform",
+        `rotate(${rotation},${x},${y})`);
+      text.textContent = el.textContent;
+      svg.appendChild(text);
+    }
+  });
+
+  const blob = new Blob(
+    [new XMLSerializer().serializeToString(svg)],
+    {type:"image/svg+xml;charset=utf-8"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+
+  img.onload = () => {
+    const out = document.createElement("canvas");
+    out.width = 1000;
+    out.height = 600;
+    const ctx = out.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+
+    const link = document.createElement("a");
+    link.download = "logom.png";
+    link.href = out.toDataURL("image/png");
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
+
+  img.src = url;
+}
+</script>
+
+</body>
+</html>
