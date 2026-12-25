@@ -3,756 +3,694 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brick Studio 3D</title>
 
 <style>
-*{box-sizing:border-box}
+* { box-sizing: border-box; }
 
-body{
- margin:0;
- background:#101827;
- color:white;
- font-family:Arial,sans-serif;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
 }
 
-header{
- height:60px;
- background:#1d293d;
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 12px;
+header {
+  padding: 14px 18px;
+  background: #172438;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-header h2{color:#72aaff;font-size:17px}
+header h2 { margin: 0; font-size: 21px; }
+header span { color: #55c7ff; }
 
-button{
- border:0;
- border-radius:8px;
- padding:10px;
- background:#34445f;
- color:white;
- font-weight:bold;
- cursor:pointer;
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px;
+  background: #304764;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
 }
 
-button:active{opacity:.7}
+button:active { opacity: .75; }
+.primary { background: #087fc4; }
+.danger { background: #b93848; }
 
-.app{
- display:grid;
- grid-template-columns:190px 1fr;
- height:calc(100dvh - 60px);
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: calc(100vh - 60px);
 }
 
-.sidebar{
- background:#1b273b;
- padding:10px;
- overflow:auto;
+.sidebar {
+  padding: 15px;
+  background: #172438;
+  overflow-y: auto;
+  border-right: 1px solid #30415a;
 }
 
-h3{
- font-size:13px;
- color:#9fc3ff;
+.section { margin-bottom: 22px; }
+
+.section h3 {
+  color: #a9dfff;
+  font-size: 15px;
+  margin: 0 0 12px;
 }
 
-.parts{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:7px;
+.photo-box {
+  background: #22344c;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: center;
 }
 
-.part{
- background:#293950;
- padding:9px 3px;
- border:2px solid transparent;
- border-radius:8px;
- text-align:center;
- font-size:11px;
- cursor:pointer;
+#photoInput { display: none; }
+
+#uploadButton {
+  display: block;
+  width: 100%;
+  background: #087fc4;
+  padding: 13px;
+  border-radius: 9px;
+  cursor: pointer;
 }
 
-.part.active{border-color:#68a5ff}
-
-.part-shape{
- width:35px;
- height:23px;
- margin:0 auto 7px;
- border-radius:4px;
- background:#e53935;
- position:relative;
+#photo {
+  display: none;
+  width: 100%;
+  max-height: 230px;
+  object-fit: contain;
+  margin-top: 12px;
+  border-radius: 8px;
+  background: #111827;
 }
 
-.part-shape:after{
- content:"";
- position:absolute;
- top:-5px;
- left:12px;
- width:11px;
- height:8px;
- background:inherit;
- border-radius:50%;
+#photoInfo {
+  font-size: 12px;
+  color: #c4d5e7;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
 }
 
-.colors{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:7px;
+#removePhoto {
+  display: none;
+  width: 100%;
+  margin-top: 8px;
 }
 
-.color{
- height:29px;
- border-radius:6px;
- border:2px solid transparent;
- cursor:pointer;
+.pieces {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
-.color.active{border:2px solid white}
-
-.workspace{
- min-width:0;
- display:grid;
- grid-template-columns:180px 1fr;
- background:#dce5f0;
+.piece.active {
+  outline: 2px solid #55c7ff;
+  background: #315779;
 }
 
-.reference{
- background:#202d42;
- padding:10px;
- overflow:auto;
+.piece small {
+  display: block;
+  color: #c1d1e2;
+  margin-top: 4px;
 }
 
-.upload{
- position:relative;
- display:block;
- text-align:center;
- background:#3979ed;
- padding:13px 5px;
- border-radius:9px;
- font-size:12px;
- font-weight:bold;
- cursor:pointer;
- overflow:hidden;
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.upload input{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- opacity:0;
- cursor:pointer;
- z-index:2;
+.color {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid white;
 }
 
-#photo{
- display:none;
- width:100%;
- margin-top:12px;
- border-radius:8px;
- object-fit:contain;
- max-height:350px;
- background:#101827;
+.color.active {
+  outline: 3px solid #55c7ff;
+  outline-offset: 3px;
 }
 
-.photo-info{
- font-size:11px;
- color:#b9c8dc;
- line-height:1.5;
- margin-top:10px;
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
-.editor{
- position:relative;
- min-width:0;
- overflow:hidden;
+.editor-area {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-canvas{
- display:block;
- width:100%;
- height:100%;
- touch-action:none;
+.editor-top {
+  padding: 12px;
+  background: #1d2c41;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
 }
 
-.toolbar{
- position:absolute;
- top:10px;
- left:8px;
- right:8px;
- display:flex;
- flex-wrap:wrap;
- gap:5px;
- pointer-events:none;
+#editor {
+  width: 100%;
+  height: calc(100vh - 115px);
+  min-height: 400px;
+  position: relative;
+  overflow: hidden;
+  background: #dce7f3;
 }
 
-.toolbar button{
- pointer-events:auto;
- font-size:10px;
- padding:9px 7px;
+#editor canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 
-.status{
- position:absolute;
- bottom:10px;
- left:8px;
- background:#172338e8;
- padding:9px;
- border-radius:8px;
- font-size:10px;
- pointer-events:none;
+.hint {
+  padding: 12px;
+  background: #172438;
+  color: #c1d1e2;
+  font-size: 12px;
 }
 
-@media(max-width:600px){
- .app{grid-template-columns:105px 1fr}
- .workspace{grid-template-columns:105px 1fr}
- .sidebar,.reference{padding:6px}
- .part{font-size:9px;padding:7px 2px}
- .toolbar button{font-size:9px;padding:7px 5px}
- header h2{font-size:14px}
- .color{height:25px}
+@media(max-width: 750px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { border-right: 0; border-bottom: 1px solid #30415a; }
+  .pieces { grid-template-columns: repeat(4, 1fr); }
+  .piece { font-size: 12px; padding: 9px 3px; }
+  #editor { height: 60vh; min-height: 360px; }
 }
 </style>
+
+<!-- Three.js modül bağlantısını düzelten import map -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 
 <body>
 
 <header>
- <h2>🧱 BRICK STUDIO 3D</h2>
- <button onclick="downloadImage()">PNG İndir</button>
+  <h2>🧱 Brick <span>Studio 3D</span></h2>
+  <button class="primary" id="saveButton">💾 Kaydet</button>
 </header>
 
-<div class="app">
+<div class="layout">
 
 <aside class="sidebar">
 
-<h3>🧱 LEGO PARÇALARI</h3>
-<div class="parts" id="parts"></div>
+  <div class="section">
+    <h3>📷 Referans Fotoğrafı</h3>
 
-<h3>🎨 RENKLER</h3>
-<div class="colors" id="colors"></div>
+    <div class="photo-box">
+      <input type="file" id="photoInput" accept="image/*">
 
-<h3>🛠️ ARAÇLAR</h3>
+      <button id="uploadButton" class="primary">
+        📁 Galeriden Fotoğraf Seç
+      </button>
 
-<button style="width:100%;margin-bottom:6px"
-onclick="rotatePiece()">↻ Döndür</button>
+      <img id="photo" alt="Seçilen referans fotoğrafı">
 
-<button style="width:100%;margin-bottom:6px"
-onclick="deletePiece()">🗑️ Sil</button>
+      <div id="photoInfo">
+        Modelini oluştururken bu fotoğrafı referans olarak kullan.
+      </div>
 
-<button style="width:100%;margin-bottom:6px"
-onclick="selected=null;updateStatus()">Seçimi bırak</button>
+      <button id="removePhoto" class="danger">
+        Fotoğrafı Kaldır
+      </button>
+    </div>
+  </div>
 
-<button style="width:100%;margin-bottom:6px"
-onclick="saveProject()">💾 Kaydet</button>
+  <div class="section">
+    <h3>🧱 LEGO Parçaları</h3>
 
-<button style="width:100%"
-onclick="clearProject()">Tümünü temizle</button>
+    <div class="pieces">
+      <button class="piece active" data-x="1" data-z="1">1 × 1<small>Küçük</small></button>
+      <button class="piece" data-x="1" data-z="2">1 × 2<small>Kısa</small></button>
+      <button class="piece" data-x="1" data-z="4">1 × 4<small>Uzun</small></button>
+      <button class="piece" data-x="2" data-z="2">2 × 2<small>Kare</small></button>
+      <button class="piece" data-x="2" data-z="4">2 × 4<small>Orta</small></button>
+      <button class="piece" data-x="2" data-z="6">2 × 6<small>Uzun</small></button>
+      <button class="piece" data-x="4" data-z="4">4 × 4<small>Büyük</small></button>
+      <button class="piece" data-x="4" data-z="6">4 × 6<small>Geniş</small></button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>🎨 Renkler</h3>
+
+    <div class="colors">
+      <button class="color active" data-color="#e53935" style="background:#e53935"></button>
+      <button class="color" data-color="#1565c0" style="background:#1565c0"></button>
+      <button class="color" data-color="#fdd835" style="background:#fdd835"></button>
+      <button class="color" data-color="#43a047" style="background:#43a047"></button>
+      <button class="color" data-color="#ffffff" style="background:#ffffff"></button>
+      <button class="color" data-color="#222222" style="background:#222222"></button>
+      <button class="color" data-color="#ff8f00" style="background:#ff8f00"></button>
+      <button class="color" data-color="#8e24aa" style="background:#8e24aa"></button>
+      <button class="color" data-color="#795548" style="background:#795548"></button>
+      <button class="color" data-color="#90a4ae" style="background:#90a4ae"></button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>🛠️ Araçlar</h3>
+
+    <div class="tools">
+      <button id="rotateButton">🔄 Döndür</button>
+      <button id="deleteButton">🗑️ Sil</button>
+      <button id="clearButton" class="danger">Tümünü Temizle</button>
+      <button id="downloadButton">📸 PNG İndir</button>
+    </div>
+  </div>
 
 </aside>
 
-<div class="workspace">
+<main class="editor-area">
+  <div class="editor-top">
+    <span>3D Çalışma Alanı</span>
+    <span id="status">Hazır</span>
+  </div>
 
-<section class="reference">
+  <div id="editor"></div>
 
-<h3>📷 REFERANS FOTOĞRAFI</h3>
-
-<label class="upload">
- 📷 FOTOĞRAF YÜKLE
- <input
- type="file"
- id="photoInput"
- accept="image/*"
- aria-label="Galeriden fotoğraf seç"
- >
-</label>
-
-<img id="photo" alt="Yüklenen referans fotoğrafı">
-
-<div class="photo-info" id="photoInfo">
- Fotoğrafını yükle. Modelini oluştururken
- bu fotoğrafı referans olarak kullan.
-</div>
-
-<button style="width:100%;margin-top:12px"
-onclick="removePhoto()">Fotoğrafı kaldır</button>
-
-</section>
-
-<main class="editor" id="editor">
-
-<div class="toolbar">
- <button onclick="resetCamera()">🏠 Kamera</button>
- <button onclick="rotateCamera()">↻ Kamera döndür</button>
- <button onclick="saveProject()">💾 Kaydet</button>
- <button onclick="downloadImage()">📸 İndir</button>
-</div>
-
-<div class="status" id="status">
- Bir parça seç ve zemine dokun.
-</div>
-
+  <div class="hint">
+    🖐️ Kamerayı döndürmek için sürükle. Yakınlaştırmak için iki parmak kullan.
+    Parça eklemek için zemine dokun.
+  </div>
 </main>
-</div>
+
 </div>
 
 <script type="module">
+import * as THREE from "three";
+import { OrbitControls } from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
 
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const editor = document.getElementById("editor");
+const statusText = document.getElementById("status");
 
-import {OrbitControls} from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+let scene, camera, renderer, controls;
+let selectedX = 1;
+let selectedZ = 1;
+let selectedColor = "#e53935";
+let selectedObject = null;
+const bricks = [];
 
-const editor=document.getElementById("editor");
+try {
+  initialize3D();
+  loadSavedBricks();
+  animate();
+} catch (error) {
+  console.error(error);
+  statusText.textContent = "3D sistemi başlatılamadı. İnternet bağlantını kontrol et.";
+}
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color("#dce5f0");
+function initialize3D() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color("#dce7f3");
 
-const camera=new THREE.PerspectiveCamera(
-45,editor.clientWidth/editor.clientHeight,.1,1000
-);
+  camera = new THREE.PerspectiveCamera(
+    45,
+    editor.clientWidth / editor.clientHeight,
+    0.1,
+    1000
+  );
 
-camera.position.set(12,13,16);
+  camera.position.set(13, 15, 18);
 
-const renderer=new THREE.WebGLRenderer({
- antialias:true,
- preserveDrawingBuffer:true
-});
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    preserveDrawingBuffer: true
+  });
 
-renderer.setSize(editor.clientWidth,editor.clientHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(editor.clientWidth, editor.clientHeight);
+  renderer.shadowMap.enabled = true;
+  editor.appendChild(renderer.domElement);
 
-editor.appendChild(renderer.domElement);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.target.set(0, 0, 0);
+  controls.maxPolarAngle = Math.PI / 2 - 0.03;
 
-const controls=new OrbitControls(camera,renderer.domElement);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.4));
 
-controls.enableDamping=true;
-controls.target.set(0,1,0);
-controls.minDistance=4;
-controls.maxDistance=45;
+  const light = new THREE.DirectionalLight(0xffffff, 1.8);
+  light.position.set(10, 20, 10);
+  light.castShadow = true;
+  scene.add(light);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,2));
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(100, 100),
+    new THREE.MeshStandardMaterial({
+      color: "#e8eef5",
+      roughness: 0.9
+    })
+  );
 
-const light=new THREE.DirectionalLight(0xffffff,2.5);
-light.position.set(10,18,10);
-light.castShadow=true;
-scene.add(light);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.03;
+  floor.name = "floor";
+  scene.add(floor);
 
-const floor=new THREE.Mesh(
- new THREE.PlaneGeometry(100,100),
- new THREE.MeshStandardMaterial({color:"#edf1f6"})
-);
+  const grid = new THREE.GridHelper(100, 100, "#829bb5", "#b9c9d9");
+  grid.position.y = 0;
+  scene.add(grid);
 
-floor.rotation.x=-Math.PI/2;
-floor.position.y=-.05;
-floor.receiveShadow=true;
-scene.add(floor);
+  window.addEventListener("resize", resizeEditor);
 
-const grid=new THREE.GridHelper(40,40,0x8295aa,0xbac6d5);
-scene.add(grid);
+  renderer.domElement.addEventListener("pointerup", placeOrSelect);
+}
 
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function resizeEditor() {
+  if (!renderer) return;
 
-const HEIGHT=.65;
-const STUD=.18;
+  const width = editor.clientWidth;
+  const height = editor.clientHeight;
 
-let blocks=[];
-let selected=null;
-let currentPart=null;
-let currentColor="#e53935";
-let cameraAngle=0;
+  if (!width || !height) return;
 
-const definitions=[
- {name:"1 x 1",w:1,d:1},
- {name:"1 x 2",w:1,d:2},
- {name:"1 x 4",w:1,d:4},
- {name:"2 x 2",w:2,d:2},
- {name:"2 x 4",w:2,d:4},
- {name:"2 x 6",w:2,d:6},
- {name:"4 x 4",w:4,d:4},
- {name:"4 x 6",w:4,d:6}
-];
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height);
+}
 
-const palette=[
- "#e53935","#1565c0","#ffca28","#43a047",
- "#ffffff","#202020","#ff7043","#ab47bc",
- "#00acc1","#8d6e63","#f06292","#78909c"
-];
+function createBrick(x, z, color, px, pz, rotation = 0) {
+  const group = new THREE.Group();
 
-definitions.forEach(p=>{
- const el=document.createElement("div");
- el.className="part";
- el.innerHTML=`
- <div class="part-shape"></div>
- <b>${p.name}</b><br>Tuğla`;
+  const material = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.4
+  });
 
- el.onclick=()=>{
-  currentPart=p;
-  selected=null;
+  const height = 0.65;
 
-  document.querySelectorAll(".part")
-  .forEach(x=>x.classList.remove("active"));
-
-  el.classList.add("active");
-  updateStatus();
- };
-
- document.getElementById("parts").appendChild(el);
-});
-
-palette.forEach((c,i)=>{
- const el=document.createElement("div");
-
- el.className="color"+(i===0?" active":"");
- el.style.background=c;
-
- el.onclick=()=>{
-  currentColor=c;
-
-  document.querySelectorAll(".color")
-  .forEach(x=>x.classList.remove("active"));
-
-  el.classList.add("active");
-
-  if(selected)changeColor();
- };
-
- document.getElementById("colors").appendChild(el);
-});
-
-function createBrick(w,d,color,x,z,base,rot=0){
-
- const group=new THREE.Group();
-
- const material=new THREE.MeshStandardMaterial({
-  color,
-  roughness:.35
- });
-
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(w*.96,HEIGHT,d*.96),
-  material
- );
-
- body.position.y=HEIGHT/2;
- body.castShadow=true;
- body.receiveShadow=true;
- group.add(body);
-
- for(let i=0;i<w;i++){
-  for(let j=0;j<d;j++){
-
-   const stud=new THREE.Mesh(
-    new THREE.CylinderGeometry(STUD,STUD,.13,20),
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(x, height, z),
     material
-   );
+  );
 
-   stud.position.set(
-    i-(w-1)/2,
-    HEIGHT+.065,
-    j-(d-1)/2
-   );
+  body.position.y = height / 2;
+  body.castShadow = true;
+  body.receiveShadow = true;
+  group.add(body);
 
-   stud.castShadow=true;
-   group.add(stud);
+  for (let ix = 0; ix < x; ix++) {
+    for (let iz = 0; iz < z; iz++) {
+      const stud = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.27, 0.27, 0.16, 20),
+        material
+      );
+
+      stud.position.set(
+        ix - (x - 1) / 2,
+        height + 0.08,
+        iz - (z - 1) / 2
+      );
+
+      stud.castShadow = true;
+      group.add(stud);
+    }
   }
- }
 
- group.position.set(x,base,z);
- group.rotation.y=rot;
+  group.position.set(px, 0, pz);
+  group.rotation.y = rotation;
 
- group.userData={w,d,color,x,z,base,rot};
+  group.userData.isBrick = true;
+  group.userData.sizeX = x;
+  group.userData.sizeZ = z;
+  group.userData.color = color;
 
- group.traverse(o=>{
-  if(o.isMesh)o.userData.owner=group;
- });
+  scene.add(group);
+  bricks.push(group);
 
- scene.add(group);
- blocks.push(group);
-
- return group;
+  return group;
 }
 
-function snap(v,size){
- return Math.round(v-(size-1)/2)+(size-1)/2;
-}
+function placeOrSelect(event) {
+  if (!renderer || event.button !== 0) return;
 
-function getBase(x,z,w,d,exclude=null){
+  const rect = renderer.domElement.getBoundingClientRect();
+  const pointer = new THREE.Vector2(
+    ((event.clientX - rect.left) / rect.width) * 2 - 1,
+    -((event.clientY - rect.top) / rect.height) * 2 + 1
+  );
 
- let highest=0;
+  const raycaster = new THREE.Raycaster();
+  raycaster.setFromCamera(pointer, camera);
 
- for(const b of blocks){
+  const meshes = [];
 
-  if(b===exclude)continue;
+  bricks.forEach(brick => {
+    brick.children.forEach(child => meshes.push(child));
+  });
 
-  const a=b.userData;
+  const floor = scene.getObjectByName("floor");
+  const hits = raycaster.intersectObjects([...meshes, floor], false);
 
-  const overlapX=Math.abs(x-a.x)<(w+a.w)/2-.01;
-  const overlapZ=Math.abs(z-a.z)<(d+a.d)/2-.01;
+  if (!hits.length) return;
 
-  if(overlapX&&overlapZ){
-   highest=Math.max(highest,a.base+HEIGHT);
+  const hit = hits[0];
+
+  let object = hit.object;
+  let brick = null;
+
+  while (object) {
+    if (object.userData && object.userData.isBrick) {
+      brick = object;
+      break;
+    }
+    object = object.parent;
   }
- }
 
- return highest;
+  if (brick) {
+    selectedObject = brick;
+    statusText.textContent = "Parça seçildi";
+    return;
+  }
+
+  if (hit.object.name === "floor") {
+    const x = Math.round(hit.point.x);
+    const z = Math.round(hit.point.z);
+
+    selectedObject = createBrick(
+      selectedX,
+      selectedZ,
+      selectedColor,
+      x,
+      z
+    );
+
+    statusText.textContent = "Yeni parça eklendi";
+  }
 }
 
-function getPoint(e){
+// Parça seçimi
+document.querySelectorAll(".piece").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".piece").forEach(item =>
+      item.classList.remove("active")
+    );
 
- const rect=renderer.domElement.getBoundingClientRect();
-
- pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
-
- raycaster.setFromCamera(pointer,camera);
-
- return raycaster.ray.intersectPlane(
-  plane,new THREE.Vector3()
- );
-}
-
-let pointerStart=null;
-
-renderer.domElement.addEventListener("pointerdown",e=>{
- pointerStart={x:e.clientX,y:e.clientY};
+    button.classList.add("active");
+    selectedX = Number(button.dataset.x);
+    selectedZ = Number(button.dataset.z);
+    selectedObject = null;
+    statusText.textContent = "Parça tipi seçildi";
+  });
 });
 
-renderer.domElement.addEventListener("pointerup",e=>{
+// Renk seçimi
+document.querySelectorAll(".color").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".color").forEach(item =>
+      item.classList.remove("active")
+    );
 
- if(!pointerStart)return;
-
- const distance=Math.hypot(
-  e.clientX-pointerStart.x,
-  e.clientY-pointerStart.y
- );
-
- pointerStart=null;
-
- if(distance>7)return;
-
- const rect=renderer.domElement.getBoundingClientRect();
-
- pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
-
- raycaster.setFromCamera(pointer,camera);
-
- const hits=raycaster.intersectObjects(scene.children,true);
-
- let found=null;
-
- for(const hit of hits){
-
-  const owner=hit.object.userData.owner;
-
-  if(owner&&blocks.includes(owner)){
-   found=owner;
-   break;
-  }
- }
-
- if(found){
-  selected=found;
-  updateStatus();
-  return;
- }
-
- if(!currentPart)return;
-
- const point=getPoint(e);
- if(!point)return;
-
- const w=currentPart.w;
- const d=currentPart.d;
-
- const x=snap(point.x,w);
- const z=snap(point.z,d);
- const base=getBase(x,z,w,d);
-
- selected=createBrick(w,d,currentColor,x,z,base);
-
- updateStatus();
-
+    button.classList.add("active");
+    selectedColor = button.dataset.color;
+    statusText.textContent = "Renk seçildi";
+  });
 });
 
-window.rotatePiece=()=>{
- if(!selected)return;
+// Döndür
+document.getElementById("rotateButton").addEventListener("click", () => {
+  if (!selectedObject) {
+    alert("Önce bir LEGO parçası seç.");
+    return;
+  }
 
- selected.userData.rot+=Math.PI/2;
- selected.rotation.y=selected.userData.rot;
-};
+  selectedObject.rotation.y += Math.PI / 2;
+});
 
-window.deletePiece=()=>{
- if(!selected)return;
+// Sil
+document.getElementById("deleteButton").addEventListener("click", () => {
+  if (!selectedObject) {
+    alert("Önce bir parça seç.");
+    return;
+  }
 
- scene.remove(selected);
- blocks=blocks.filter(b=>b!==selected);
- selected=null;
- updateStatus();
-};
+  scene.remove(selectedObject);
 
-window.changeColor=()=>{
- if(!selected)return;
+  const index = bricks.indexOf(selectedObject);
+  if (index !== -1) bricks.splice(index, 1);
 
- selected.userData.color=currentColor;
+  selectedObject = null;
+  statusText.textContent = "Parça silindi";
+});
 
- selected.traverse(o=>{
-  if(o.isMesh)o.material.color.set(currentColor);
- });
-};
+// Temizle
+document.getElementById("clearButton").addEventListener("click", () => {
+  if (!confirm("Bütün LEGO parçaları silinsin mi?")) return;
 
-window.clearProject=()=>{
- if(!confirm("Bütün parçaları silmek istiyor musun?"))return;
+  bricks.forEach(brick => scene.remove(brick));
+  bricks.length = 0;
+  selectedObject = null;
+  statusText.textContent = "Çalışma alanı temizlendi";
+});
 
- blocks.forEach(b=>scene.remove(b));
- blocks=[];
- selected=null;
- updateStatus();
-};
+// Kaydet
+document.getElementById("saveButton").addEventListener("click", saveBricks);
 
-window.resetCamera=()=>{
- camera.position.set(12,13,16);
- controls.target.set(0,1,0);
- controls.update();
-};
+function saveBricks() {
+  const data = bricks.map(brick => ({
+    x: brick.userData.sizeX,
+    z: brick.userData.sizeZ,
+    color: brick.userData.color,
+    px: brick.position.x,
+    pz: brick.position.z,
+    rotation: brick.rotation.y
+  }));
 
-window.rotateCamera=()=>{
- cameraAngle+=Math.PI/4;
-
- const radius=20;
-
- camera.position.set(
-  Math.sin(cameraAngle)*radius,
-  13,
-  Math.cos(cameraAngle)*radius
- );
-
- controls.target.set(0,1,0);
- controls.update();
-};
-
-window.saveProject=()=>{
- const data=blocks.map(b=>b.userData);
-
- localStorage.setItem(
-  "brickStudioData",
-  JSON.stringify(data)
- );
-
- alert("Tasarım kaydedildi!");
-};
-
-window.downloadImage=()=>{
- renderer.render(scene,camera);
-
- const a=document.createElement("a");
-
- a.download="brick-model.png";
- a.href=renderer.domElement.toDataURL("image/png");
- a.click();
-};
-
-window.removePhoto=()=>{
- const input=document.getElementById("photoInput");
- const photo=document.getElementById("photo");
-
- photo.removeAttribute("src");
- photo.style.display="none";
- input.value="";
-
- document.getElementById("photoInfo").textContent=
- "Fotoğraf kaldırıldı. Yeni bir fotoğraf yükleyebilirsin.";
-};
-
-function updateStatus(){
-
- const s=document.getElementById("status");
-
- if(selected){
-  s.textContent="Seçili parça: "+
-  selected.userData.w+" x "+selected.userData.d;
- }else if(currentPart){
-  s.textContent="Seçilen: "+currentPart.name+
-  " | Zemine dokunarak yerleştir.";
- }else{
-  s.textContent="Bir parça seçerek tasarıma başla.";
- }
+  try {
+    localStorage.setItem("brickStudioSave", JSON.stringify(data));
+    statusText.textContent = "Çalışman kaydedildi";
+    alert("Çalışman kaydedildi!");
+  } catch (error) {
+    alert("Kaydetme başarısız oldu.");
+  }
 }
 
-// FOTOĞRAF YÜKLEME
+function loadSavedBricks() {
+  try {
+    const saved = localStorage.getItem("brickStudioSave");
+    if (!saved) return;
 
-const photoInput=document.getElementById("photoInput");
-const photo=document.getElementById("photo");
+    JSON.parse(saved).forEach(item => {
+      createBrick(
+        item.x,
+        item.z,
+        item.color,
+        item.px,
+        item.pz,
+        item.rotation
+      );
+    });
+  } catch (error) {
+    console.error("Kayıt yüklenemedi:", error);
+  }
+}
 
-photoInput.addEventListener("change",event=>{
+// PNG indir
+document.getElementById("downloadButton").addEventListener("click", () => {
+  if (!renderer) return;
 
- const file=event.target.files?.[0];
+  renderer.render(scene, camera);
 
- if(!file)return;
+  const link = document.createElement("a");
+  link.download = "brick-studio-3d.png";
+  link.href = renderer.domElement.toDataURL("image/png");
+  link.click();
+});
 
- if(!file.type.startsWith("image/")){
-  alert("Lütfen geçerli bir fotoğraf seç.");
-  photoInput.value="";
-  return;
- }
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+</script>
 
- const maxSize=15*1024*1024;
+<script>
+/* FOTOĞRAF YÜKLEME SİSTEMİ */
 
- if(file.size>maxSize){
-  alert("Fotoğraf en fazla 15 MB olabilir.");
-  photoInput.value="";
-  return;
- }
+const photoInput = document.getElementById("photoInput");
+const uploadButton = document.getElementById("uploadButton");
+const photo = document.getElementById("photo");
+const photoInfo = document.getElementById("photoInfo");
+const removePhoto = document.getElementById("removePhoto");
 
- const reader=new FileReader();
+let currentPhotoURL = null;
 
- reader.onload=()=>{
-  photo.onload=()=>{
-   photo.style.display="block";
+uploadButton.addEventListener("click", () => {
+  photoInput.click();
+});
 
-   document.getElementById("photoInfo").textContent=
-   "Fotoğraf yüklendi! Artık LEGO modelini oluştururken referans alabilirsin.";
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files && photoInput.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Lütfen bir fotoğraf seç.");
+    photoInput.value = "";
+    return;
+  }
+
+  if (currentPhotoURL) {
+    URL.revokeObjectURL(currentPhotoURL);
+  }
+
+  photoInfo.textContent = "Fotoğraf açılıyor...";
+  removePhoto.style.display = "none";
+
+  const imageURL = URL.createObjectURL(file);
+
+  photo.onload = () => {
+    photo.style.display = "block";
+    removePhoto.style.display = "block";
+    photoInfo.textContent = "Fotoğraf başarıyla yüklendi!";
+    currentPhotoURL = imageURL;
   };
 
-  photo.onerror=()=>{
-   alert("Fotoğraf görüntülenemedi. Başka bir fotoğraf dene.");
+  photo.onerror = () => {
+    URL.revokeObjectURL(imageURL);
+    photo.style.display = "none";
+    photoInfo.textContent = "Fotoğraf açılamadı.";
+    alert("Fotoğraf okunamadı. Başka bir fotoğraf dene.");
   };
 
-  photo.src=reader.result;
- };
-
- reader.onerror=()=>{
-  alert("Fotoğraf okunamadı. Tekrar dene.");
- };
-
- reader.readAsDataURL(file);
-
+  photo.src = imageURL;
+  photoInput.value = "";
 });
 
-function animate(){
- requestAnimationFrame(animate);
- controls.update();
- renderer.render(scene,camera);
-}
+removePhoto.addEventListener("click", () => {
+  photo.removeAttribute("src");
+  photo.style.display = "none";
+  removePhoto.style.display = "none";
+  photoInfo.textContent = "Yeni bir fotoğraf seçebilirsin.";
 
-animate();
-
-window.addEventListener("resize",()=>{
- camera.aspect=editor.clientWidth/editor.clientHeight;
- camera.updateProjectionMatrix();
-
- renderer.setSize(
-  editor.clientWidth,
-  editor.clientHeight
- );
+  if (currentPhotoURL) {
+    URL.revokeObjectURL(currentPhotoURL);
+    currentPhotoURL = null;
+  }
 });
-
 </script>
 
 </body>
