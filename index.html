@@ -3,37 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEGO 3D Studio</title>
+<title>Brick Studio 3D</title>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#111827;color:white;
+ margin:0;background:#101827;color:white;
  font-family:Arial,sans-serif;
 }
 header{
- padding:15px;background:#1e293b;
- text-align:center;font-size:21px;font-weight:bold;
+ padding:16px;background:#1e293b;
+ text-align:center;font-size:22px;font-weight:bold;
 }
-main{padding:12px;max-width:900px;margin:auto}
+main{max-width:1250px;margin:auto;padding:12px}
+.workspace{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 300px;
+ gap:12px;
+}
+.panel{
+ background:#1e293b;border-radius:12px;
+ padding:12px;min-width:0;
+}
 #scene{
- width:100%;height:55vh;min-height:350px;
- background:#17243a;border-radius:12px;overflow:hidden;
+ width:100%;height:65vh;min-height:350px;
+ background:#17243a;border-radius:10px;
+ overflow:hidden;
 }
-.controls{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:8px;margin-top:12px;
+h3{margin:4px 0 12px}
+#preview{
+ width:100%;height:360px;
+ object-fit:contain;
+ background:#111827;border-radius:9px;
+ display:none;
 }
-button,select{
- padding:12px;border:0;border-radius:8px;
- background:#2563eb;color:white;font-weight:bold;
+.empty{
+ height:300px;border:2px dashed #475569;
+ border-radius:9px;display:flex;
+ align-items:center;justify-content:center;
+ text-align:center;color:#94a3b8;padding:15px;
+}
+input[type=file]{width:100%;margin-top:10px}
+select,button{
+ width:100%;padding:12px;border:0;
+ border-radius:8px;font-weight:bold;
+}
+select{
+ background:#334155;color:white;margin:5px 0;
+}
+button{
+ background:#2563eb;color:white;
+ cursor:pointer;margin:4px 0;
 }
 button:active{background:#1d4ed8}
-select{width:100%;margin-top:10px}
+.controls{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:5px;margin-top:8px;
+}
 .info{
- background:#1e293b;padding:12px;
- border-radius:9px;margin-top:10px;
- font-size:14px;color:#dbeafe;
+ background:#334155;padding:12px;
+ border-radius:8px;margin-top:10px;
+ color:#dbeafe;font-size:14px;
+}
+.remove{background:#b91c1c}
+@media(max-width:750px){
+ .workspace{grid-template-columns:1fr}
+ #scene{height:50vh;min-height:320px}
+ #preview{height:300px}
+ .controls{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 
@@ -49,43 +86,67 @@ select{width:100%;margin-top:10px}
 
 <body>
 
-<header>🧱 LEGO 3D STUDIO</header>
+<header>🧱 BRICK STUDIO 3D</header>
 
 <main>
+<div class="workspace">
 
+<section class="panel">
+<h3>3D LEGO ÇALIŞMA ALANI</h3>
 <div id="scene"></div>
 
 <select id="size">
- <option value="1,1">1 x 1 LEGO</option>
- <option value="1,2">1 x 2 LEGO</option>
- <option value="2,2">2 x 2 LEGO</option>
- <option value="2,4">2 x 4 LEGO</option>
- <option value="4,4">4 x 4 LEGO</option>
+<option value="1,1">1 x 1 LEGO</option>
+<option value="1,2">1 x 2 LEGO</option>
+<option value="2,2">2 x 2 LEGO</option>
+<option value="2,4">2 x 4 LEGO</option>
+<option value="4,4">4 x 4 LEGO</option>
 </select>
 
 <select id="color">
- <option value="#e52521">Kırmızı</option>
- <option value="#0055bf">Mavi</option>
- <option value="#237841">Yeşil</option>
- <option value="#f2cd37">Sarı</option>
- <option value="#ffffff">Beyaz</option>
- <option value="#222222">Siyah</option>
- <option value="#ff8000">Turuncu</option>
+<option value="#e52521">Kırmızı</option>
+<option value="#0055bf">Mavi</option>
+<option value="#237841">Yeşil</option>
+<option value="#f2cd37">Sarı</option>
+<option value="#ffffff">Beyaz</option>
+<option value="#222222">Siyah</option>
+<option value="#ff8000">Turuncu</option>
 </select>
 
 <div class="controls">
- <button id="add">LEGO Ekle</button>
- <button id="delete">Sil</button>
- <button id="rotate">Döndür</button>
- <button id="move">Taşı</button>
- <button id="reset">Temizle</button>
- <button id="home">Kamerayı Sıfırla</button>
+<button id="add">LEGO Ekle</button>
+<button id="delete">LEGO Sil</button>
+<button id="rotate">Döndür</button>
+<button id="move">Taşı</button>
+<button id="reset">Temizle</button>
+<button id="home">Kamerayı Sıfırla</button>
 </div>
 
 <div class="info" id="info">
-LEGO eklemek için zemine dokun. Bir LEGO'nun üstüne dokunursan yeni parça onun üzerine yerleşir.
+Zemine dokunarak LEGO ekle. Bir parçanın üst yüzeyine dokunarak üstüne yeni LEGO koy.
+</div>
+</section>
+
+<aside class="panel">
+<h3>📷 REFERANS FOTOĞRAFI</h3>
+
+<div class="empty" id="empty">
+Henüz fotoğraf yüklenmedi.<br><br>
+Yapmak istediğin LEGO'nun fotoğrafını buraya ekle.
 </div>
 
+<img id="preview" alt="LEGO referans fotoğrafı">
+
+<input type="file" id="photo" accept="image/*">
+
+<button id="removePhoto" class="remove">Fotoğrafı Kaldır</button>
+
+<div class="info">
+Yüklediğin fotoğrafı burada görerek 3D alanda LEGO modelini oluşturabilirsin.
+</div>
+</aside>
+
+</div>
 </main>
 
 <script type="module">
@@ -98,7 +159,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x17243a);
 
 const camera=new THREE.PerspectiveCamera(
- 45,container.clientWidth/container.clientHeight,0.1,1000
+45,container.clientWidth/container.clientHeight,0.1,1000
 );
 camera.position.set(10,12,14);
 
@@ -116,12 +177,13 @@ const light=new THREE.DirectionalLight(0xffffff,2);
 light.position.set(8,15,10);
 scene.add(light);
 
-const grid=new THREE.GridHelper(30,30,0x64748b,0x334155);
-scene.add(grid);
+scene.add(new THREE.GridHelper(30,30,0x64748b,0x334155));
 
 const floor=new THREE.Mesh(
- new THREE.PlaneGeometry(30,30),
- new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide})
+new THREE.PlaneGeometry(30,30),
+new THREE.MeshBasicMaterial({
+visible:false,side:THREE.DoubleSide
+})
 );
 floor.rotation.x=-Math.PI/2;
 scene.add(floor);
@@ -138,253 +200,226 @@ let moveMode=false;
 let placement={x:0,y:0,z:0};
 let rotation=0;
 
-const UNIT=1;
 const HEIGHT=0.88;
 
 function createBrick(x,y,z,sx,sz,color,rot=0){
+const g=new THREE.Group();
 
- const g=new THREE.Group();
+const material=new THREE.MeshStandardMaterial({
+color,roughness:0.55
+});
 
- const material=new THREE.MeshStandardMaterial({
-  color:color,roughness:0.55
- });
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(sx*0.98,0.72,sz*0.98),
+material
+);
+body.position.y=0.36;
+body.userData.parentBrick=g;
+g.add(body);
 
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(sx*0.98,0.72,sz*0.98),
-  material
- );
+for(let i=0;i<sx;i++){
+for(let j=0;j<sz;j++){
+const stud=new THREE.Mesh(
+new THREE.CylinderGeometry(0.22,0.22,0.16,16),
+material
+);
+stud.position.set(i-(sx-1)/2,0.80,j-(sz-1)/2);
+stud.userData.parentBrick=g;
+g.add(stud);
+}
+}
 
- body.position.y=0.36;
- g.add(body);
+g.position.set(x,y,z);
+g.rotation.y=rot;
+g.userData={sx,sz,color};
 
- for(let i=0;i<sx;i++){
-  for(let j=0;j<sz;j++){
-
-   const stud=new THREE.Mesh(
-    new THREE.CylinderGeometry(0.22,0.22,0.16,16),
-    material
-   );
-
-   stud.position.set(
-    i-(sx-1)/2,
-    0.80,
-    j-(sz-1)/2
-   );
-
-   stud.userData.parentBrick=g;
-   g.add(stud);
-  }
- }
-
- body.userData.parentBrick=g;
-
- g.position.set(x,y,z);
- g.rotation.y=rot;
- g.userData={
-  sx,sz,color,rotation:rot,
-  x,y,z
- };
-
- group.add(g);
- bricks.push(g);
-
- return g;
+group.add(g);
+bricks.push(g);
+return g;
 }
 
 function getSize(){
- return document.getElementById("size").value
- .split(",").map(Number);
+return document.getElementById("size").value.split(",").map(Number);
 }
 
 function snap(v){
- return Math.round(v*2)/2;
-}
-
-function setPlacementFromHit(hit){
-
- const obj=hit.object.userData.parentBrick;
-
- if(obj){
-
-  const normal=hit.face.normal.clone();
-  normal.transformDirection(obj.matrixWorld);
-
-  const top=normal.y>0.7;
-
-  if(top){
-
-   placement.x=snap(obj.position.x);
-   placement.z=snap(obj.position.z);
-   placement.y=obj.position.y+HEIGHT;
-
-  }else{
-
-   placement.x=snap(hit.point.x);
-   placement.z=snap(hit.point.z);
-   placement.y=0;
-
-  }
-
- }else{
-
-  placement.x=snap(hit.point.x);
-  placement.z=snap(hit.point.z);
-  placement.y=0;
-
- }
-
-}
-
-function addAtPlacement(){
-
- const [sx,sz]=getSize();
- const color=document.getElementById("color").value;
-
- const b=createBrick(
-  placement.x,
-  placement.y,
-  placement.z,
-  sx,sz,color,rotation
- );
-
- selected=b;
- updateInfo("Yeni LEGO eklendi. Üstüne dokunarak yeni katman oluşturabilirsin.");
-}
-
-function updateInfo(message){
- document.getElementById("info").textContent=message;
+return Math.round(v*2)/2;
 }
 
 function getHit(event){
+const rect=renderer.domElement.getBoundingClientRect();
+pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
 
- const rect=renderer.domElement.getBoundingClientRect();
+raycaster.setFromCamera(pointer,camera);
 
- pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+const objects=[];
+for(const b of bricks){
+b.updateMatrixWorld(true);
+objects.push(...b.children);
+}
 
- raycaster.setFromCamera(pointer,camera);
+const hits=raycaster.intersectObjects(objects,false);
+if(hits.length)return hits[0];
 
- const objects=[];
+const floorHits=raycaster.intersectObject(floor);
+if(floorHits.length)return floorHits[0];
 
- for(const b of bricks){
-  b.updateMatrixWorld(true);
-  objects.push(...b.children);
- }
+return null;
+}
 
- const hits=raycaster.intersectObjects(objects,false);
+function setPlacement(hit){
+const obj=hit.object.userData.parentBrick;
 
- if(hits.length)return hits[0];
+if(obj){
+const normal=hit.face.normal.clone();
+normal.transformDirection(obj.matrixWorld);
 
- const floorHit=raycaster.intersectObject(floor);
- if(floorHit.length)return floorHit[0];
+if(normal.y>0.7){
+placement.x=snap(obj.position.x);
+placement.z=snap(obj.position.z);
+placement.y=obj.position.y+HEIGHT;
+}else{
+placement.x=snap(hit.point.x);
+placement.z=snap(hit.point.z);
+placement.y=0;
+}
+}else{
+placement.x=snap(hit.point.x);
+placement.z=snap(hit.point.z);
+placement.y=0;
+}
+}
 
- return null;
+function addAtPlacement(){
+const [sx,sz]=getSize();
+const color=document.getElementById("color").value;
+
+selected=createBrick(
+placement.x,placement.y,placement.z,
+sx,sz,color,rotation
+);
+
+updateInfo("LEGO eklendi. Üstüne dokunarak yeni katman oluşturabilirsin.");
+}
+
+function updateInfo(message){
+document.getElementById("info").textContent=message;
 }
 
 renderer.domElement.addEventListener("pointerdown",e=>{
+if(e.button!==0)return;
 
- if(e.button!==0)return;
+const hit=getHit(e);
+if(!hit)return;
 
- const hit=getHit(e);
- if(!hit)return;
+const obj=hit.object.userData.parentBrick;
 
- const obj=hit.object.userData.parentBrick;
+if(moveMode){
+if(obj){
+selected=obj;
+}else if(selected){
+selected.position.x=snap(hit.point.x);
+selected.position.z=snap(hit.point.z);
+selected.position.y=0;
+moveMode=false;
+updateInfo("LEGO taşındı.");
+}
+return;
+}
 
- if(moveMode){
-
-  if(obj){
-   selected=obj;
-   updateInfo("Taşımak istediğin yere zeminde dokun.");
-  }else if(selected){
-   selected.position.x=snap(hit.point.x);
-   selected.position.z=snap(hit.point.z);
-   selected.position.y=0;
-   selected.userData.x=selected.position.x;
-   selected.userData.z=selected.position.z;
-   moveMode=false;
-   updateInfo("LEGO taşındı.");
-  }
-  return;
- }
-
- if(obj){
-
-  setPlacementFromHit(hit);
-  addAtPlacement();
-
- }else{
-
-  setPlacementFromHit(hit);
-  addAtPlacement();
-
- }
-
+setPlacement(hit);
+addAtPlacement();
 });
 
 document.getElementById("add").onclick=()=>{
- if(bricks.length===0){
-  placement={x:0,y:0,z:0};
- }
- addAtPlacement();
+if(bricks.length===0)placement={x:0,y:0,z:0};
+addAtPlacement();
 };
 
 document.getElementById("delete").onclick=()=>{
- if(!selected)return;
-
- group.remove(selected);
- bricks=bricks.filter(b=>b!==selected);
- selected=null;
-
- updateInfo("Seçilen LEGO silindi.");
+if(!selected)return;
+group.remove(selected);
+bricks=bricks.filter(b=>b!==selected);
+selected=null;
+updateInfo("LEGO silindi.");
 };
 
 document.getElementById("rotate").onclick=()=>{
- if(!selected)return;
-
- selected.rotation.y+=Math.PI/2;
- selected.userData.rotation=selected.rotation.y;
-
- updateInfo("LEGO 90 derece döndürüldü.");
+if(!selected)return;
+selected.rotation.y+=Math.PI/2;
+updateInfo("LEGO döndürüldü.");
 };
 
 document.getElementById("move").onclick=()=>{
- if(!selected){
-  updateInfo("Önce bir LEGO seç.");
-  return;
- }
- moveMode=true;
- updateInfo("Şimdi taşıma için zeminde bir konuma dokun.");
+if(!selected){
+updateInfo("Önce bir LEGO seç.");
+return;
+}
+moveMode=true;
+updateInfo("Taşımak istediğin konuma dokun.");
 };
 
 document.getElementById("reset").onclick=()=>{
- bricks.forEach(b=>group.remove(b));
- bricks=[];
- selected=null;
- placement={x:0,y:0,z:0};
- updateInfo("Bütün LEGO parçaları temizlendi.");
+bricks.forEach(b=>group.remove(b));
+bricks=[];
+selected=null;
+placement={x:0,y:0,z:0};
+updateInfo("Bütün LEGO parçaları temizlendi.");
 };
 
 document.getElementById("home").onclick=()=>{
- camera.position.set(10,12,14);
- controls.target.set(0,2,0);
- controls.update();
+camera.position.set(10,12,14);
+controls.target.set(0,2,0);
+controls.update();
 };
 
+// FOTOĞRAF YÜKLEME
+const photo=document.getElementById("photo");
+const preview=document.getElementById("preview");
+const empty=document.getElementById("empty");
+let photoURL=null;
+
+photo.addEventListener("change",()=>{
+const file=photo.files[0];
+if(!file)return;
+
+if(photoURL)URL.revokeObjectURL(photoURL);
+
+photoURL=URL.createObjectURL(file);
+preview.src=photoURL;
+preview.style.display="block";
+empty.style.display="none";
+updateInfo("Referans fotoğrafı yüklendi. Fotoğrafa bakarak LEGO modelini oluşturabilirsin.");
+});
+
+document.getElementById("removePhoto").onclick=()=>{
+if(photoURL)URL.revokeObjectURL(photoURL);
+photoURL=null;
+preview.removeAttribute("src");
+preview.style.display="none";
+empty.style.display="flex";
+photo.value="";
+};
+
+// EKRAN BOYUTU
+function resize(){
+const w=container.clientWidth;
+const h=container.clientHeight;
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+renderer.setSize(w,h);
+}
+new ResizeObserver(resize).observe(container);
+resize();
+
 function animate(){
- requestAnimationFrame(animate);
- controls.update();
- renderer.render(scene,camera);
+requestAnimationFrame(animate);
+controls.update();
+renderer.render(scene,camera);
 }
 animate();
-
-new ResizeObserver(()=>{
- const w=container.clientWidth;
- const h=container.clientHeight;
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
- renderer.setSize(w,h);
-}).observe(container);
-
 </script>
+
 </body>
 </html>
